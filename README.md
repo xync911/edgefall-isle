@@ -1,5 +1,7 @@
 # Edgefall Isle
 
+**[▶ Play Edgefall Isle in your browser](https://xync911.github.io/edgefall-isle/)** — no install, runs in desktop Chrome.
+
 A first-person voxel sandbox played in a desktop browser: a small island of blocks floats in a dusk sky, and its rim is giving way. **The island crumbles at its edge — grab all 12 sunstones before the ground gives way.**
 
 Six sunstones sit on the main isle; six more are on the Drift, a smaller island across a gap you have to bridge with your own blocks. The rim cracks, groans, then drops away in waves that get faster, so the ground under your feet is never safe for long. You can mine the world and build in it, but every block you place is also a platform you may need later.

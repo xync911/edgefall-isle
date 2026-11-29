@@ -1,0 +1,26 @@
+# The hand-in output: `mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts` rewrites it
+# from game/ and screenshots/ every run, so it is never a source file.
+out/
+
+# Dependencies, if anyone installs any (the game itself needs none)
+node_modules/
+
+# Local secrets
+.env
+.env.*
+!.env.example
+
+# Local tool state: Freebuff desktop workspace markers and cached attachments
+.freebuff/
+.cloud-attachments/
+
+# Logs
+*.log
+
+# OS and editor junk
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+.vscode/
+.idea/

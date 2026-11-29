@@ -27,6 +27,7 @@ export function createPlayer(world) {
     placeCooldown: 0,
   };
   let lastMine = false;
+  let aimProvider = null;
 
   function reset() {
     const s = world.spawn;
@@ -121,6 +122,10 @@ export function createPlayer(world) {
   }
 
   function aim() {
+    if (aimProvider) {
+      const ray = aimProvider();
+      if (ray) return world.raycast(ray.origin, ray.dir, ray.reach ?? PLAYER.reach);
+    }
     return world.raycast(eye(), lookDir(), PLAYER.reach);
   }
 
@@ -236,6 +241,7 @@ export function createPlayer(world) {
 
   return {
     body, run, reset, update, eye, lookDir, aim, mine, place,
+    setAimProvider(fn) { aimProvider = fn; },
     get selectedId() { return HOTBAR[run.selected]; },
     get inventory() { return run.inventory; },
     setLook(yaw, pitch) { body.yaw = yaw; body.pitch = pitch; },

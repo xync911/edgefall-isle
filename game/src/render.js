@@ -312,26 +312,52 @@ export function createRenderer(canvas, world) {
     avatar.rotation.y = player.body.yaw;
   }
 
-  let firstPerson = true;
-  let kick = 0;
-  let cinTime = 0;
+  const CAM_DIST = 5.2;
+  const CAM_SHOULDER = -0.5;
+  const CAM_LIFT = 1.05;
+  let chaseReady = false;
 
   function follow(player, dt) {
     const eye = player.eye();
-    camera.position.set(eye.x, eye.y, eye.z);
-    camera.rotation.set(player.body.pitch, player.body.yaw, 0);
-    if (camera.fov !== 72) {
-      camera.fov = 72;
+    const dir = player.lookDir();
+    const rightX = Math.cos(player.body.yaw);
+    const rightZ = -Math.sin(player.body.yaw);
+    const desired = new THREE.Vector3(
+      eye.x - dir.x * CAM_DIST + rightX * CAM_SHOULDER,
+      Math.max(player.body.y + 0.9, eye.y - dir.y * CAM_DIST + CAM_LIFT),
+      eye.z - dir.z * CAM_DIST + rightZ * CAM_SHOULDER,
+    );
+
+    // Keep the chase camera out of trunks, leaves and the rim.
+    let spot = desired;
+    for (let i = 1; i <= 10; i++) {
+      const p = new THREE.Vector3(eye.x, eye.y, eye.z).lerp(desired, i / 10);
+      if (world.isSolid(Math.floor(p.x), Math.floor(p.y), Math.floor(p.z))) {
+        spot = new THREE.Vector3(eye.x, eye.y, eye.z).lerp(desired, Math.max(0.32, (i - 1) / 10));
+        break;
+      }
+    }
+
+    if (!chaseReady) camera.position.copy(spot);
+    else camera.position.lerp(spot, 1 - Math.exp(-12 * dt));
+    chaseReady = true;
+    camera.lookAt(camera.position.x + dir.x, camera.position.y + dir.y, camera.position.z + dir.z);
+    if (camera.fov !== 68) {
+      camera.fov = 68;
       camera.updateProjectionMatrix();
     }
-    held.visible = true;
-    const sway = Math.sin(player.body.walk * 2.5) * 0.012;
-    const bob = Math.sin(player.body.walk * 5) * 0.008;
-    held.position.set(0.34 + sway, -0.31 + bob - kick * 0.08, -0.58 + kick * 0.1);
-    held.rotation.set(0.35 - kick * 0.4, 0.7, 0.12);
-    kick = Math.max(0, kick - dt * 4.5);
-    held.material = heldMaterial(player.selectedId);
-    firstPerson = true;
+    held.visible = false;
+  }
+
+  function aimRay() {
+    camera.updateMatrixWorld();
+    const dir = new THREE.Vector3();
+    camera.getWorldDirection(dir);
+    return {
+      origin: { x: camera.position.x, y: camera.position.y, z: camera.position.z },
+      dir: { x: dir.x, y: dir.y, z: dir.z },
+      reach: PLAYER.reach + CAM_DIST,
+    };
   }
 
   function setCinematic(pos, target, fov = 48) {
@@ -341,7 +367,7 @@ export function createRenderer(canvas, world) {
     camera.lookAt(target.x, target.y, target.z);
     held.visible = false;
     aimBox.visible = false;
-    firstPerson = false;
+    chaseReady = false;
   }
 
   function titleCamera(time) {
@@ -353,7 +379,7 @@ export function createRenderer(canvas, world) {
   }
 
   function aimAt(hit) {
-    if (!firstPerson || !hit) {
+    if (!hit) {
       aimBox.visible = false;
       return;
     }
@@ -361,19 +387,10 @@ export function createRenderer(canvas, world) {
     aimBox.position.set(hit.x + 0.5, hit.y + 0.5, hit.z + 0.5);
   }
 
-  function punch() {
-    kick = 1;
-  }
-
   function highlight(pos) {
     if (!pos) return;
     aimBox.visible = true;
     aimBox.position.set(pos.x + 0.5, pos.y + 0.5, pos.z + 0.5);
-  }
-
-  function updateCamera(player, dt) {
-    if (firstPerson) follow(player, dt);
-    else cinTime += dt;
   }
 
   function updateLights(time) {
@@ -398,8 +415,7 @@ export function createRenderer(canvas, world) {
   return {
     renderer, scene, camera,
     rebuildAll, rebuildDirty, syncLights,
-    follow, setCinematic, titleCamera, aimAt, punch, highlight, placeAvatar,
-    updateCamera, updateLights, resize, render,
-    get firstPerson() { return firstPerson; },
+    follow, setCinematic, titleCamera, aimAt, aimRay, highlight, placeAvatar,
+    updateLights, resize, render,
   };
 }

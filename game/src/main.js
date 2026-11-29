@@ -26,6 +26,7 @@ const player = createPlayer(world);
 const sunstones = createSunstones(world);
 const crumble = createCrumble(world, seed);
 const renderer = createRenderer(canvas, world);
+player.setAimProvider(() => renderer.aimRay());
 const effects = createEffects(renderer.scene);
 const hud = createHud();
 const audio = createAudio();
@@ -144,7 +145,6 @@ function step(dt) {
     } else {
       effects.burst(ev.placed.x + 0.5, ev.placed.y + 0.2, ev.placed.z + 0.5, blockColor(ev.placed.id), 5, 1.6);
       audio.place();
-      renderer.punch();
     }
   }
 
@@ -159,12 +159,12 @@ function step(dt) {
 function renderFrame(dt) {
   if (mode === 'title') {
     renderer.titleCamera(performance.now() / 1000);
-  } else if (renderer.firstPerson) {
+  } else if (mode === 'play') {
     renderer.follow(player, dt);
   }
   const hit = mode === 'play' ? player.aim() : null;
   renderer.aimAt(hit);
-  renderer.placeAvatar(player, mode === 'play' && !renderer.firstPerson);
+  renderer.placeAvatar(player, mode === 'play');
   const decay = crumble.state;
   effects.syncCracks(decay.cracking, decay.active ? decay.t / CRUMBLE.crackTime : 0, performance.now() / 1000);
   effects.updateCrystals(performance.now() / 1000, sunstones.sites);

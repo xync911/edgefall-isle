@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Edgefall Isle</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body class="mode-title">
+  <canvas id="scene" aria-label="Edgefall Isle: a floating voxel island at dusk that crumbles at its edge"></canvas>
+
+  <div id="hud">
+    <div id="hud-top">
+      <div id="sunpanel">
+        <div class="sunpanel-head"><span class="sunmark"></span><span>SUNSTONES</span></div>
+        <div id="crystalCount">0 <em>/ 12</em></div>
+        <div id="pips"></div>
+      </div>
+      <div id="hud-stats">
+        <div class="stat"><span id="score">0</span><small>SCORE</small></div>
+        <div class="stat"><span id="timer">00:00</span><small>TIME</small></div>
+        <div class="stat"><span id="waveNo">1</span><small>WAVE</small></div>
+      </div>
+      <div id="warning" class="calm">
+        <span id="warnTitle">NEXT WAVE</span>
+        <span id="warnTime">0:08</span>
+      </div>
+    </div>
+    <div id="crosshair"></div>
+    <div id="toast"></div>
+    <div id="hotbar"></div>
+    <div id="hint">LMB MINE &nbsp;·&nbsp; RMB PLACE &nbsp;·&nbsp; 1–5 BLOCK TYPE</div>
+  </div>
+
+  <div id="title" class="overlay">
+    <div class="title-card">
+      <p class="kicker">A VOXEL RACE AGAINST THE EDGE</p>
+      <h1>Edgefall<br><span>Isle</span></h1>
+      <p class="tagline">The island crumbles at its edge — grab all 12 sunstones before the ground gives way.</p>
+      <button id="startBtn" type="button">DESCEND TO THE ISLE</button>
+      <div class="brief">
+        <div><b>6</b><span>sunstones on the isle</span></div>
+        <div><b>6</b><span>on the drifting isle</span></div>
+        <div><b>12</b><span>to win</span></div>
+      </div>
+      <div class="controls">
+        <span><kbd>WASD</kbd> move</span>
+        <span><kbd>MOUSE</kbd> look</span>
+        <span><kbd>LMB</kbd> mine</span>
+        <span><kbd>RMB</kbd> place</span>
+        <span><kbd>1–5</kbd> block</span>
+        <span><kbd>R</kbd> restart</span>
+      </div>
+      <p class="quiet">Bridge the gap to the Drift. It will not wait for you.</p>
+    </div>
+  </div>
+
+  <div id="end" class="overlay hidden">
+    <div class="end-card">
+      <p id="endKicker" class="kicker">ISLE SECURED</p>
+      <h2 id="endTitle">EDGEFALL<br>ISLE</h2>
+      <p id="endSub">All 12 sunstones are yours.</p>
+      <div class="end-stats">
+        <div><span id="endCrystals">12 / 12</span><small>SUNSTONES</small></div>
+        <div><span id="endScore">0</span><small>SCORE</small></div>
+        <div><span id="endTime">00:00</span><small>TIME</small></div>
+      </div>
+      <button id="againBtn" type="button">RUN IT AGAIN <kbd>R</kbd></button>
+    </div>
+  </div>
+
+  <script src="./vendor/three.min.js"></script>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
